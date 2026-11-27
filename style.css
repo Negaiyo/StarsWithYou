@@ -1,0 +1,617 @@
+:root {
+  --night-deep: #070a1d;
+  --ink: #2d2140;
+  --cream: #fff6dd;
+  --lilac: #cfb6f5;
+  --pink: #ffc0d4;
+  --gold: #ffe4a3;
+
+  /* Регулируемые размеры: desktop-значения */
+  --topbar-pad: 22px 28px 6px;
+  --brand-size: 15px;
+  --content-max: 1080px;
+  --page-pad: 24px;
+  --title-size: clamp(38px, 5.4vw, 66px);
+  --subtitle-size: clamp(13px, 1.5vw, 16px);
+  --stage-max: 860px;
+  --stage-h: 400px;
+  --stage-gap: 12px;
+  --stage-margin: 14px;
+  --person-shift: 7%;
+  --bubble-max: 290px;
+  --bubble-font: 22px;
+  --bubble-pad: 13px 18px;
+  --bubble-gap: 16px;
+  --bubble-tail: 12px;
+  --bubble-tail-offset: 32px;
+  --figure-w: clamp(150px, 20vw, 205px);
+  --moon-size: 96px;
+  --landscape-h: 230px;
+  --star-size: 66px;
+  --controls-pad: 4px 0 30px;
+  --button-min: 246px;
+  --button-pad: 15px 30px;
+  --button-font: 17px;
+  --footer-pad: 0 16px 18px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--night-deep);
+  color: #f8f2ff;
+  font-family: "Nunito", "Trebuchet MS", sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font-family: inherit; touch-action: manipulation; }
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- Небо ---------- */
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 18% 16%, rgba(83, 63, 150, .48), transparent 42%),
+    radial-gradient(ellipse at 84% 8%, rgba(32, 86, 133, .36), transparent 40%),
+    linear-gradient(180deg, #090e29 0%, #161542 46%, #3a2450 78%, #5b3455 100%);
+}
+
+#starCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.aurora {
+  position: absolute;
+  width: 70vw;
+  height: 42vh;
+  filter: blur(70px);
+  opacity: .26;
+  pointer-events: none;
+}
+
+.aurora--one {
+  top: -12%;
+  left: -10%;
+  background: radial-gradient(ellipse, #6657c8, transparent 65%);
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+}
+
+.aurora--two {
+  top: 8%;
+  right: -18%;
+  background: radial-gradient(ellipse, #3f9aa8, transparent 65%);
+  animation: aurora-drift 22s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes aurora-drift {
+  from { transform: translate3d(0, 0, 0) rotate(-6deg); }
+  to { transform: translate3d(6vw, 5vh, 0) rotate(8deg); }
+}
+
+.moon {
+  position: absolute;
+  top: 15%;
+  left: 8%;
+  width: var(--moon-size);
+  height: var(--moon-size);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffdf0 0%, #ffe9ab 55%, #e8bd76 100%);
+  box-shadow:
+    0 0 22px 6px rgba(255, 231, 169, .45),
+    0 0 80px 28px rgba(255, 214, 150, .16);
+  animation: moon-breathe 6s ease-in-out infinite;
+}
+
+@keyframes moon-breathe {
+  50% { box-shadow: 0 0 30px 10px rgba(255, 231, 169, .58), 0 0 100px 34px rgba(255, 214, 150, .2); }
+}
+
+.moon__crater {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(196, 151, 91, .22);
+  box-shadow: inset 1px 1px 3px rgba(140, 94, 48, .18);
+}
+
+.moon__crater--one { width: 21%; height: 21%; top: 22%; left: 25%; }
+.moon__crater--two { width: 14%; height: 14%; top: 54%; left: 57%; }
+.moon__crater--three { width: 9%; height: 9%; top: 31%; left: 69%; }
+
+.mist {
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 178, 205, .14), transparent 62%);
+  pointer-events: none;
+}
+
+.shooting-star {
+  position: absolute;
+  width: 110px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 245, 210, .95));
+  filter: drop-shadow(0 0 6px rgba(255, 230, 170, .8));
+  transform-origin: right center;
+  pointer-events: none;
+  animation: shoot var(--duration, 1200ms) cubic-bezier(.3, .1, .7, 1) forwards;
+}
+
+@keyframes shoot {
+  from { opacity: 0; transform: translate3d(0, 0, 0) rotate(22deg) scaleX(.2); }
+  12% { opacity: 1; }
+  to { opacity: 0; transform: translate3d(-260px, 110px, 0) rotate(22deg) scaleX(1); }
+}
+
+.landscape {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--landscape-h);
+  pointer-events: none;
+}
+
+/* ---------- Верхняя панель ---------- */
+
+.topbar {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(1120px, 100%);
+  padding: var(--topbar-pad);
+}
+
+.brand {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: var(--brand-size);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(255, 244, 227, .74);
+}
+
+.brand span { color: var(--gold); margin-right: 8px; }
+
+.topbar__actions { display: flex; align-items: center; gap: 8px; }
+
+.chip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 15px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  color: rgba(255, 248, 255, .85);
+  font-size: 12px;
+  letter-spacing: .04em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background .2s, transform .2s, border-color .2s;
+  white-space: nowrap;
+}
+
+.chip-button:hover { background: rgba(255, 255, 255, .14); transform: translateY(-1px); }
+.chip-button:active { transform: scale(.96); }
+.chip-button[aria-pressed="true"] { border-color: rgba(255, 228, 163, .65); color: var(--gold); }
+.chip-button:focus-visible { outline: 2px solid #fff3c4; outline-offset: 3px; }
+#soundIcon { font-size: 16px; line-height: 1; }
+
+/* ---------- Заголовок и сцена ---------- */
+
+.content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(var(--content-max), 100%);
+  padding: 8px var(--page-pad) 0;
+}
+
+.title-block { text-align: center; }
+
+.title-block h1 {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: var(--title-size);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: .015em;
+  background: linear-gradient(180deg, #fffdf5 10%, #ffdfbd 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 8px 40px rgba(255, 198, 160, .18);
+}
+
+.title-block p {
+  margin: 10px 0 0;
+  color: #c9bce4;
+  font-size: var(--subtitle-size);
+  letter-spacing: .03em;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: var(--stage-gap);
+  width: 100%;
+  max-width: var(--stage-max);
+  height: var(--stage-h);
+  margin: var(--stage-margin) auto 0;
+}
+
+.person {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+
+.person--girl { transform: translateX(var(--person-shift)); }
+.person--boy { transform: translateX(calc(var(--person-shift) * -1)); }
+
+.bubble {
+  position: relative;
+  z-index: 3;
+  max-width: var(--bubble-max);
+  margin-bottom: var(--bubble-gap);
+  padding: var(--bubble-pad);
+  border-radius: 22px 22px 22px 7px;
+  background: rgba(255, 252, 248, .95);
+  color: var(--ink);
+  font-family: "Caveat", "Comic Sans MS", cursive;
+  font-size: var(--bubble-font);
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 14px 36px rgba(4, 5, 20, .32);
+  animation: bubble-float 5s ease-in-out infinite;
+}
+
+.bubble--boy {
+  border-radius: 22px 22px 7px 22px;
+  background: linear-gradient(135deg, #fff7e5, #ffe1ec);
+  animation-delay: -2.4s;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--bubble-tail) * -1 + 1px);
+  left: var(--bubble-tail-offset);
+  border: var(--bubble-tail) solid transparent;
+  border-top-color: rgba(255, 252, 248, .95);
+  border-bottom: 0;
+}
+
+.bubble--boy::after {
+  left: auto;
+  right: var(--bubble-tail-offset);
+  border-top-color: #ffe7ef;
+}
+
+@keyframes bubble-float {
+  50% { transform: translateY(-6px); }
+}
+
+.bubble.is-changing { animation: bubble-pop .45s ease; }
+
+@keyframes bubble-pop {
+  0% { transform: scale(.92) translateY(4px); opacity: .4; }
+  60% { transform: scale(1.04) translateY(-2px); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.figure {
+  position: relative;
+  z-index: 2;
+  width: var(--figure-w);
+  filter: drop-shadow(0 12px 18px rgba(3, 4, 16, .45));
+}
+
+.figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.boy-arm, .girl-arm { transition: transform .62s cubic-bezier(.2, .85, .25, 1); }
+.boy-arm { transform-box: view-box; transform-origin: 122px 118px; }
+.girl-arm { transform-box: view-box; transform-origin: 118px 118px; }
+
+.figure--boy.is-reaching .boy-arm { transform: rotate(-138deg); }
+.figure--girl.is-receiving .girl-arm { transform: rotate(-125deg); }
+.figure--girl.is-receiving { animation: girl-hop .6s ease; }
+
+@keyframes girl-hop {
+  40% { transform: translateY(-8px) scale(1.02); }
+}
+
+.girl-mouth { transition: opacity .25s ease; }
+.girl-mouth--happy { opacity: 0; }
+.figure--girl.is-receiving .girl-mouth--calm { opacity: 0; }
+.figure--girl.is-receiving .girl-mouth--happy { opacity: 1; }
+
+/* ---------- Магия ---------- */
+
+.thread-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.magic-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  width: var(--star-size);
+  height: var(--star-size);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.magic-star svg { width: 100%; height: 100%; }
+.magic-star::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 230, 160, .55), transparent 62%);
+  animation: star-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes star-pulse {
+  50% { transform: scale(1.18); opacity: .7; }
+}
+
+.particle-layer { position: absolute; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; }
+
+.particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 0 10px currentColor;
+  will-change: transform, opacity;
+}
+
+.particle--heart { color: #ff9fbd; font-size: 16px; }
+.particle--dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff4cd;
+  box-shadow: 0 0 12px 3px rgba(255, 226, 155, .7);
+}
+
+/* ---------- Кнопка ---------- */
+
+.controls { position: relative; z-index: 8; text-align: center; padding: var(--controls-pad); }
+
+.wish-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: var(--button-min);
+  min-height: 48px;
+  justify-content: center;
+  padding: var(--button-pad);
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(120deg, #fff1bd 0%, #ffc8dd 52%, #c9b5ff 100%);
+  color: #43284f;
+  font-size: var(--button-font);
+  font-weight: 700;
+  letter-spacing: .015em;
+  cursor: pointer;
+  box-shadow: 0 14px 34px rgba(255, 183, 214, .25), inset 0 2px 0 rgba(255, 255, 255, .8);
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s, filter .22s;
+}
+
+.wish-button:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 20px 42px rgba(255, 183, 214, .36), inset 0 2px 0 rgba(255, 255, 255, .8); }
+.wish-button:active { transform: translateY(0) scale(.98); }
+.wish-button:disabled { cursor: wait; filter: saturate(.75); transform: none; }
+.wish-button:focus-visible { outline: 3px solid #fff3c4; outline-offset: 4px; }
+
+.wish-button__shine {
+  position: absolute;
+  inset: -60% -20%;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .65) 50%, transparent 65%);
+  transform: translateX(-55%);
+  animation: shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shine {
+  0%, 55% { transform: translateX(-55%); }
+  85%, 100% { transform: translateX(55%); }
+}
+
+.wish-button__text, .wish-button__icon { position: relative; z-index: 1; }
+.wish-button__icon { font-size: 19px; animation: twinkle-rotate 4s linear infinite; }
+
+@keyframes twinkle-rotate { to { transform: rotate(360deg); } }
+
+.hint { margin: 14px 0 0; color: #bcaada; font-size: 13px; letter-spacing: .02em; }
+
+.counter {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .05);
+  color: #d9c8ee;
+  font-size: 12px;
+}
+
+.counter[hidden] { display: none; }
+.counter strong { color: var(--gold); }
+
+.footer {
+  position: relative;
+  z-index: 8;
+  padding: var(--footer-pad);
+  color: rgba(255, 240, 230, .4);
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-align: center;
+}
+
+/* ---------- Мобильные размеры ---------- */
+
+@media (max-width: 700px) {
+  :root {
+    --topbar-pad: 14px 14px 0;
+    --brand-size: 11px;
+    --content-max: 430px;
+    --page-pad: 12px;
+    --title-size: clamp(32px, 9vw, 44px);
+    --subtitle-size: 12px;
+    --stage-max: 430px;
+    --stage-h: 350px;
+    --stage-gap: 0px;
+    --stage-margin: 10px;
+    --person-shift: 3%;
+    --bubble-max: 190px;
+    --bubble-font: 18px;
+    --bubble-pad: 9px 12px;
+    --bubble-gap: 8px;
+    --bubble-tail: 9px;
+    --bubble-tail-offset: 18px;
+    --figure-w: clamp(120px, 34vw, 164px);
+    --moon-size: 64px;
+    --landscape-h: 170px;
+    --star-size: 54px;
+    --controls-pad: 6px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+    --button-min: min(300px, calc(100vw - 40px));
+    --button-pad: 15px 22px;
+    --button-font: 16px;
+    --footer-pad: 0 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .moon { top: 12%; left: 5%; }
+  .title-block p { max-width: 320px; margin: 8px auto 0; }
+  #mobileLabel { display: none; }
+}
+
+/* Такой же вид можно включить на компьютере кнопкой 📱 */
+body.is-mobile {
+  --topbar-pad: 14px 14px 0;
+  --brand-size: 11px;
+  --content-max: 430px;
+  --page-pad: 12px;
+  --title-size: clamp(32px, 9vw, 44px);
+  --subtitle-size: 12px;
+  --stage-max: 430px;
+  --stage-h: 350px;
+  --stage-gap: 0px;
+  --stage-margin: 10px;
+  --person-shift: 3%;
+  --bubble-max: 190px;
+  --bubble-font: 18px;
+  --bubble-pad: 9px 12px;
+  --bubble-gap: 8px;
+  --bubble-tail: 9px;
+  --bubble-tail-offset: 18px;
+  --figure-w: clamp(120px, 34vw, 164px);
+  --moon-size: 64px;
+  --landscape-h: 170px;
+  --star-size: 54px;
+  --controls-pad: 6px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+  --button-min: min(300px, calc(100vw - 40px));
+  --button-pad: 15px 22px;
+  --button-font: 16px;
+  --footer-pad: 0 12px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-mobile .app {
+  max-width: 430px;
+  margin-inline: auto;
+  border-inline: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: 0 0 80px rgba(0, 0, 0, .55);
+}
+
+body.is-mobile .moon { top: 12%; left: 5%; }
+body.is-mobile .title-block p { max-width: 320px; margin: 8px auto 0; }
+body.is-mobile #mobileLabel { display: none; }
+
+@media (max-width: 380px) {
+  :root {
+    --bubble-max: 160px;
+    --bubble-font: 16px;
+    --figure-w: 112px;
+    --stage-h: 320px;
+    --button-min: calc(100vw - 32px);
+  }
+}
+
+body.is-mobile.is-narrow {
+  --bubble-max: 160px;
+  --bubble-font: 16px;
+  --figure-w: 112px;
+  --stage-h: 320px;
+  --button-min: min(300px, calc(100vw - 32px));
+}
+
+/* Альбомный телефон: всё помещается без прокрутки */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --stage-h: 240px;
+    --figure-w: 112px;
+    --bubble-font: 15px;
+    --bubble-max: 170px;
+    --title-size: 30px;
+    --landscape-h: 110px;
+    --controls-pad: 2px 0 10px;
+  }
+  .title-block p, .footer { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora, .moon, .bubble, .wish-button__shine, .wish-button__icon, .magic-star::before { animation: none !important; }
+  .boy-arm, .girl-arm, .girl-mouth, .wish-button { transition-duration: .01ms !important; }
+}
